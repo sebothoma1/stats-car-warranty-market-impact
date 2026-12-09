@@ -216,3 +216,40 @@ The three car models are fairly even. `r biggest_model` has the most cars (`r bi
 The provinces are less even. `r biggest_region` has the most cars (`r biggest_region_count`) and `r smallest_region` has the fewest (`r smallest_region_count`).
 
 These counts only tell us who is in the data. They do not tell us which cars people like most or how big each car's share of the market is. Small groups are also harder to learn from, so we should be careful when we compare provinces later.
+
+## Satisfaction and Market Impact
+
+A scatter plot shows two number columns together. Each dot is one car. The blue line is the line of best fit, the straight line that sits closest to all the dots.
+
+```{r}
+#| fig-cap: "Customer satisfaction and market impact"
+ggplot(car_data, aes(x = customer_satisfaction_score, y = market_impact_score)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", formula = y ~ x, color = "#3b4a7a") +
+  labs(x = "Customer satisfaction score", y = "Market impact score")
+```
+
+The line goes up, so happier customers go with a higher market impact. To see how strong the link is, we use the **correlation**. It is a number between -1 and 1. Zero means no link, and the closer to 1 the stronger the link.
+
+```{r}
+correlation <- cor(satisfaction, market_impact)
+```
+
+Squaring the correlation tells us how much of the changes in market impact the satisfaction score explains.
+
+```{r}
+share_explained <- correlation^2
+```
+
+We also fit the line of best fit to get its slope. The slope tells us how much market impact goes up for every extra satisfaction point.
+
+```{r}
+best_fit_line <- lm(market_impact ~ satisfaction)
+slope <- unname(coef(best_fit_line)[2])
+```
+
+The correlation is `r round(correlation, 2)`. The slope is `r round(slope, 2)`, so each extra satisfaction point goes with about `r round(slope, 2)` more market impact points.
+
+Satisfaction explains about `r round(share_explained * 100)`% of the changes in market impact. The link is real, but the dots are spread out around the line, so satisfaction is only part of the story.
+
+Also, this is not proof that satisfaction causes a higher market impact. It only shows the two go together.
