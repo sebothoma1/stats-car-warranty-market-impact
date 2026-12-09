@@ -323,3 +323,103 @@ small_boxes <- sum(cell_means$cars < 10)
 ```
 
 The smallest box has only `r smallest_box` cars, and `r small_boxes` of the `r number_of_boxes` boxes have fewer than 10 cars. An average from so few cars can change a lot with just one or two cars. So if one box looks very high or low, we should treat it as an idea to check later, not as a result.
+
+# Statistical Inference
+
+Until now we only described the cars in our data. Statistical inference goes one step further. It uses the cars we have to say something about all cars like them [@stas102].
+
+## Confidence Interval for Market Impact
+
+Our cars have an average market impact score. A different set of cars would give a slightly different average. A 95% confidence interval gives a range of values that the true average could reasonably be.
+
+```{r}
+average_impact <- mean(market_impact)
+ci_result <- t.test(market_impact)
+ci_lower <- ci_result$conf.int[1]
+ci_upper <- ci_result$conf.int[2]
+```
+
+The average market impact score is `r round(average_impact, 2)`. The 95% confidence interval goes from `r round(ci_lower, 2)` to `r round(ci_upper, 2)`.
+
+This means that if we collected new samples again and again and built an interval each time, about 95% of those intervals would catch the true average. It does not mean that 95% of cars are between these two numbers.
+
+## Do Warranty Claims Follow a Poisson Distribution?
+
+A Poisson distribution is a common model for counting how often something happens. Warranty claims are counts, so it is a natural first choice. It has one number, the average (called lambda). We use the average number of claims.
+
+```{r}
+lambda <- mean(claims)
+```
+
+Now we compare the real counts with what a Poisson distribution with this lambda would give. We group every car with 16 or more claims together.
+
+```{r}
+claims_grouped <- pmin(claims, 16)
+observed <- as.integer(table(factor(claims_grouped, levels = 0:16)))
+```
+
+For the Poisson counts, `dpois` gives the chance of each number of claims. Multiplying by the number of cars gives how many cars we would expect.
+
+```{r}
+chance_0_to_15 <- dpois(0:15, lambda)
+chance_16_or_more <- ppois(15, lambda, lower.tail = FALSE)
+expected <- c(chance_0_to_15, chance_16_or_more) * number_of_cars
+```
+
+We put both in one table so we can draw them side by side.
+
+```{r}
+labels <- c(0:15, "16+")
+
+compare_table <- data.frame(
+  claims = factor(rep(labels, 2), levels = labels),
+  type = rep(c("Observed", "Poisson expected"), each = 17),
+  cars = c(observed, expected)
+)
+```
+
+```{r}
+#| fig-cap: "Real warranty claims compared with a Poisson distribution"
+ggplot(compare_table, aes(x = claims, y = cars, fill = type)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c("Observed" = "#3b4a7a", "Poisson expected" = "#fec60f")) +
+  labs(x = "Number of warranty claims", y = "Number of cars", fill = "")
+```
+
+The real data has more cars with very few claims, and more with a lot of claims, than the Poisson model expects. The model puts most cars in the middle.
+
+We can test this with a chi-squared test. The two ideas we compare are:
+
+- **Null hypothesis:** the number of claims follows a Poisson distribution with our lambda.
+- **Alternative hypothesis:** it does not.
+
+To keep the groups big enough, we count each number from 0 to 7 on its own, and put 8 or more into one group.
+
+```{r}
+claims_for_test <- pmin(claims, 8)
+observed_for_test <- as.integer(table(factor(claims_for_test, levels = 0:8)))
+
+chance_0_to_7 <- dpois(0:7, lambda)
+chance_8_or_more <- ppois(7, lambda, lower.tail = FALSE)
+chances <- c(chance_0_to_7, chance_8_or_more)
+```
+
+```{r}
+chi_result <- chisq.test(observed_for_test, p = chances)
+chi_square <- unname(chi_result$statistic)
+p_value <- chi_result$p.value
+```
+
+The test statistic is `r round(chi_square, 1)` and the p-value is `r format(p_value, digits = 3)`. This is far smaller than 0.05, so we reject the null hypothesis. Warranty claims do not follow a Poisson distribution.
+
+One more detail. We worked out lambda from the same data, which costs one extra degree of freedom. The p-value below accounts for that.
+
+```{r}
+groups <- length(observed_for_test)
+degrees_of_freedom <- groups - 1 - 1
+p_value_adjusted <- pchisq(chi_square, degrees_of_freedom, lower.tail = FALSE)
+```
+
+With `r degrees_of_freedom` degrees of freedom the p-value is `r format(p_value_adjusted, digits = 3)`. We reach the same answer.
+
+**What this means:** the claims vary more than a Poisson model allows. We saw this earlier, when the variance was about `r round(variance_to_mean, 1)` times the mean. A Poisson model would give poor predictions of how many repairs to expect, especially for cars with many claims.
