@@ -152,3 +152,67 @@ The mean is `r round(claims_mean, 2)` and the variance is `r round(claims_varian
 **Market impact** is also close to balanced. Skewness is `r round(market_impact_skewness, 2)`, a very small lean to the left. Kurtosis is `r round(market_impact_kurtosis, 2)`, so slightly fewer extreme values than a bell curve.
 
 Only warranty claims are clearly different from a bell curve.
+
+## Car Models and Provinces
+
+These two columns hold categories, so we count how many cars are in each one.
+
+```{r}
+model_counts <- table(car_data$car_model)
+region_counts <- table(car_data$region)
+```
+
+Here is a bar chart for the car models.
+
+```{r}
+#| fig-cap: "Number of cars by car model"
+ggplot(car_data, aes(x = car_model)) +
+  geom_bar(fill = "#3b4a7a") +
+  labs(x = "Car model", y = "Number of cars")
+```
+
+And one for the provinces.
+
+```{r}
+#| fig-cap: "Number of cars by province"
+ggplot(car_data, aes(x = region)) +
+  geom_bar(fill = "#3b4a7a") +
+  labs(x = "Province", y = "Number of cars") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+The same counts as tables:
+
+```{r}
+model_table <- as.data.frame(model_counts)
+colnames(model_table) <- c("Car model", "Number of cars")
+kable(model_table)
+```
+
+```{r}
+region_table <- as.data.frame(region_counts)
+colnames(region_table) <- c("Province", "Number of cars")
+kable(region_table)
+```
+
+We save the biggest and smallest groups so we can write about them.
+
+```{r}
+biggest_model <- names(which.max(model_counts))
+biggest_model_count <- max(model_counts)
+
+smallest_model <- names(which.min(model_counts))
+smallest_model_count <- min(model_counts)
+
+biggest_region <- names(which.max(region_counts))
+biggest_region_count <- max(region_counts)
+
+smallest_region <- names(which.min(region_counts))
+smallest_region_count <- min(region_counts)
+```
+
+The three car models are fairly even. `r biggest_model` has the most cars (`r biggest_model_count`) and `r smallest_model` has the fewest (`r smallest_model_count`).
+
+The provinces are less even. `r biggest_region` has the most cars (`r biggest_region_count`) and `r smallest_region` has the fewest (`r smallest_region_count`).
+
+These counts only tell us who is in the data. They do not tell us which cars people like most or how big each car's share of the market is. Small groups are also harder to learn from, so we should be careful when we compare provinces later.
