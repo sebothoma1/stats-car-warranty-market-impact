@@ -253,3 +253,73 @@ The correlation is `r round(correlation, 2)`. The slope is `r round(slope, 2)`, 
 Satisfaction explains about `r round(share_explained * 100)`% of the changes in market impact. The link is real, but the dots are spread out around the line, so satisfaction is only part of the story.
 
 Also, this is not proof that satisfaction causes a higher market impact. It only shows the two go together.
+
+## Scores by Province
+
+A boxplot shows how a column is spread out. The box covers the middle half of the cars, and the line inside it is the median (the middle value). Dots outside the lines are unusual cars.
+
+Here is market impact for each province.
+
+```{r}
+#| fig-cap: "Market impact score by province"
+ggplot(car_data, aes(x = region, y = market_impact_score)) +
+  geom_boxplot(fill = "#3b4a7a", alpha = 0.6) +
+  labs(x = "Province", y = "Market impact score") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+And customer satisfaction for each province.
+
+```{r}
+#| fig-cap: "Customer satisfaction score by province"
+ggplot(car_data, aes(x = region, y = customer_satisfaction_score)) +
+  geom_boxplot(fill = "#fec60f", alpha = 0.6) +
+  labs(x = "Province", y = "Customer satisfaction score") +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+We find the median market impact of each province.
+
+```{r}
+region_medians <- tapply(market_impact, car_data$region, median)
+
+highest_median <- max(region_medians)
+highest_region <- names(which.max(region_medians))
+
+lowest_median <- min(region_medians)
+lowest_region <- names(which.min(region_medians))
+```
+
+The median market impact goes from `r round(lowest_median, 2)` in `r lowest_region` to `r round(highest_median, 2)` in `r highest_region`. Every province has some spread and a few unusual cars.
+
+These boxplots only split the cars by province. They do not show how each car model does inside a province. For that, we work out the average market impact for every province and car model together.
+
+```{r}
+cell_means <- aggregate(market_impact_score ~ region + car_model, data = car_data, FUN = mean)
+cell_counts <- aggregate(market_impact_score ~ region + car_model, data = car_data, FUN = length)
+```
+
+We add the number of cars to the table, and make a label for each box in the chart.
+
+```{r}
+cell_means$cars <- cell_counts$market_impact_score
+cell_means$label <- paste0(round(cell_means$market_impact_score, 2), "\n(n=", cell_means$cars, ")")
+```
+
+Now we draw a heatmap. Each box is one province and car model. The colour shows the average market impact, and `n` is the number of cars in the box.
+
+```{r}
+#| fig-cap: "Average market impact by province and car model"
+ggplot(cell_means, aes(x = car_model, y = region, fill = market_impact_score)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = label), size = 3, color = "white") +
+  labs(x = "Car model", y = "Province", fill = "Average market impact")
+```
+
+```{r}
+number_of_boxes <- nrow(cell_means)
+smallest_box <- min(cell_means$cars)
+small_boxes <- sum(cell_means$cars < 10)
+```
+
+The smallest box has only `r smallest_box` cars, and `r small_boxes` of the `r number_of_boxes` boxes have fewer than 10 cars. An average from so few cars can change a lot with just one or two cars. So if one box looks very high or low, we should treat it as an idea to check later, not as a result.
