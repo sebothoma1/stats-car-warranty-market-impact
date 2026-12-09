@@ -98,6 +98,7 @@ quarto render report.qmd
 ```
 
 This creates `report.html`, which you can open in any browser.
+You can also read the finished report here: [report.md](report.md)
 
 ---
 
