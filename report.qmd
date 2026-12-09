@@ -423,3 +423,53 @@ p_value_adjusted <- pchisq(chi_square, degrees_of_freedom, lower.tail = FALSE)
 With `r degrees_of_freedom` degrees of freedom the p-value is `r format(p_value_adjusted, digits = 3)`. We reach the same answer.
 
 **What this means:** the claims vary more than a Poisson model allows. We saw this earlier, when the variance was about `r round(variance_to_mean, 1)` times the mean. A Poisson model would give poor predictions of how many repairs to expect, especially for cars with many claims.
+
+## Do Hatchbacks Have a Higher Market Impact?
+
+The company thinks hatchbacks get a higher market impact score than other cars. We test this idea with two competing statements:
+
+- **Null hypothesis:** hatchbacks and other cars have the same average market impact.
+- **Alternative hypothesis:** hatchbacks have a higher average market impact.
+
+First we split the market impact scores into two groups.
+
+```{r}
+hatchbacks <- market_impact[car_data$car_model == "Hatchback"]
+other_cars <- market_impact[car_data$car_model != "Hatchback"]
+```
+
+We count the cars in each group and find their averages.
+
+```{r}
+number_of_hatchbacks <- length(hatchbacks)
+number_of_other_cars <- length(other_cars)
+
+average_hatchbacks <- mean(hatchbacks)
+average_other_cars <- mean(other_cars)
+difference <- average_hatchbacks - average_other_cars
+```
+
+There are `r number_of_hatchbacks` hatchbacks and `r number_of_other_cars` other cars. The hatchbacks average `r round(average_hatchbacks, 2)` and the other cars average `r round(average_other_cars, 2)`. The difference is `r round(difference, 2)`.
+
+The test we use assumes the two groups are equally spread out. We check this by comparing their standard deviations.
+
+```{r}
+spread_hatchbacks <- sd(hatchbacks)
+spread_other_cars <- sd(other_cars)
+```
+
+The spread is `r round(spread_hatchbacks, 2)` for hatchbacks and `r round(spread_other_cars, 2)` for other cars. These are close, so the assumption is reasonable.
+
+Now we run the test. We use `alternative = "greater"` because the company expects hatchbacks to be higher, not just different.
+
+```{r}
+test_result <- t.test(hatchbacks, other_cars, var.equal = TRUE, alternative = "greater")
+test_statistic <- unname(test_result$statistic)
+test_p_value <- test_result$p.value
+```
+
+The test statistic is `r round(test_statistic, 2)` and the p-value is `r round(test_p_value, 2)`.
+
+The p-value is bigger than 0.05, so we **cannot reject the null hypothesis**. The difference we see between the two groups is small enough that it could easily be random. We have no clear evidence that hatchbacks do better.
+
+This does not prove hatchbacks and other cars are the same. It only means our data gives no support for the company's idea.
