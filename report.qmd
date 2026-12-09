@@ -1,0 +1,81 @@
+---
+title: "Predicting Market Impact Using Warranty Claims and Customer Satisfaction Scores"
+subtitle: "Exploratory Data Analysis and Statistical Inference"
+author: "Gomolemo Sebothoma"
+date: 2025
+abstract: |
+  This report looks at 244 cars from six provinces in South Africa. It checks how customer satisfaction and warranty claims are linked to a car's market impact score. Happier customers go with a higher market impact, but the link is only moderate. Warranty claims vary more than a Poisson model expects. There is no clear proof that hatchbacks do better than other cars. The data is observational, so we can only talk about links, not causes.
+format:
+  html:
+    toc: true
+    number-sections: true
+    code-fold: true
+    code-summary: "Code"
+    css: styles.css
+    embed-resources: true
+bibliography: references.bib
+execute:
+  warning: false
+  message: false
+---
+
+::: {.callout-note}
+This is a reproduction of a university project. The data is simulated, so the numbers are a little different from the original.
+:::
+
+# Introduction
+
+In this report we look at how customer feedback is linked to how well a car does in the market. We use two things a company can measure: warranty claims (how often a car has problems) and customer satisfaction (how happy the owner is).
+
+We want to answer four questions:
+
+1. How are the cars spread across car models and provinces?
+2. Is customer satisfaction linked to market impact?
+3. Can the number of warranty claims be described by a Poisson distribution?
+4. Do hatchbacks have a higher market impact than other cars?
+
+The methods come from the STAS102 course [@stas102]. The work was done in R [@rcore].
+
+# Data
+
+First we load the packages we need.
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(skimr)
+library(e1071)
+library(knitr)
+```
+
+Then we read the data and store it in `car_data`.
+
+```{r}
+car_data <- read.csv("data/car_data.csv")
+```
+
+The data has these columns:
+
+| Column | What it means |
+|:--|:--|
+| `id` | Number for each car |
+| `region` | Province where the data was collected |
+| `car_model` | Hatchback, Sedan or Compact SUV |
+| `number_of_warranty_claims` | How many warranty claims the car had |
+| `customer_satisfaction_score` | How happy the customer is, from 1 to 10 |
+| `market_impact_score` | How much the car helps the brand or sells in the market |
+
+These are the first six cars:
+
+```{r}
+kable(head(car_data))
+```
+
+We count the cars and save the number, so we can use it in the text.
+
+```{r}
+number_of_cars <- nrow(car_data)
+```
+
+The data has `r number_of_cars` cars.
