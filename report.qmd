@@ -79,3 +79,76 @@ number_of_cars <- nrow(car_data)
 ```
 
 The data has `r number_of_cars` cars.
+
+# Descriptive Statistics
+
+## Summary Statistics
+
+First, a quick summary of every column.
+
+```{r}
+skim(car_data)
+```
+
+Now we check for missing values.
+
+```{r}
+number_missing <- sum(is.na(car_data))
+```
+
+The data has `r number_missing` missing values, so we don't need to fix anything.
+
+Next we look closer at the three number columns. We give each one a short name.
+
+```{r}
+claims <- car_data$number_of_warranty_claims
+satisfaction <- car_data$customer_satisfaction_score
+market_impact <- car_data$market_impact_score
+```
+
+**Skewness** tells us if the data leans to one side. Zero means balanced. A positive number means a long tail on the right, so a few very high values.
+
+**Kurtosis** tells us if there are more extreme values than a normal bell curve. Zero means the same as a bell curve. A positive number means more extreme values.
+
+```{r}
+claims_skewness <- skewness(claims)
+satisfaction_skewness <- skewness(satisfaction)
+market_impact_skewness <- skewness(market_impact)
+
+claims_kurtosis <- kurtosis(claims)
+satisfaction_kurtosis <- kurtosis(satisfaction)
+market_impact_kurtosis <- kurtosis(market_impact)
+```
+
+We put the results in one table.
+
+```{r}
+summary_table <- data.frame(
+  column = c("Warranty claims", "Satisfaction", "Market impact"),
+  mean = c(mean(claims), mean(satisfaction), mean(market_impact)),
+  median = c(median(claims), median(satisfaction), median(market_impact)),
+  sd = c(sd(claims), sd(satisfaction), sd(market_impact)),
+  skewness = c(claims_skewness, satisfaction_skewness, market_impact_skewness),
+  kurtosis = c(claims_kurtosis, satisfaction_kurtosis, market_impact_kurtosis)
+)
+
+kable(summary_table, digits = 2)
+```
+
+**Warranty claims** lean to the right (skewness `r round(claims_skewness, 2)`). Most cars have a few claims, but some have a lot. The kurtosis is `r round(claims_kurtosis, 2)`, so there are more extreme values than a bell curve.
+
+There is one more thing to notice. A Poisson distribution has a variance equal to its mean. Let's check this for our claims.
+
+```{r}
+claims_mean <- mean(claims)
+claims_variance <- var(claims)
+variance_to_mean <- claims_variance / claims_mean
+```
+
+The mean is `r round(claims_mean, 2)` and the variance is `r round(claims_variance, 2)`. That is about `r round(variance_to_mean, 1)` times bigger. We will test this properly later.
+
+**Customer satisfaction** is almost balanced. Skewness is `r round(satisfaction_skewness, 2)` and kurtosis is `r round(satisfaction_kurtosis, 2)`, both close to zero. It looks a lot like a bell curve.
+
+**Market impact** is also close to balanced. Skewness is `r round(market_impact_skewness, 2)`, a very small lean to the left. Kurtosis is `r round(market_impact_kurtosis, 2)`, so slightly fewer extreme values than a bell curve.
+
+Only warranty claims are clearly different from a bell curve.
