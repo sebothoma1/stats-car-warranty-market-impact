@@ -473,3 +473,32 @@ The test statistic is `r round(test_statistic, 2)` and the p-value is `r round(t
 The p-value is bigger than 0.05, so we **cannot reject the null hypothesis**. The difference we see between the two groups is small enough that it could easily be random. We have no clear evidence that hatchbacks do better.
 
 This does not prove hatchbacks and other cars are the same. It only means our data gives no support for the company's idea.
+
+# Summary
+
+## Main Findings
+
+1. **The cars:** the three car models are fairly even, but the provinces are not. `r biggest_region` has the most cars and `r smallest_region` the fewest. These counts only describe our data, not the whole market.
+2. **Satisfaction and market impact:** happier customers go with a higher market impact. The correlation is `r round(correlation, 2)`, so the link is real but only moderate. Satisfaction explains about `r round(share_explained * 100)`% of the changes in market impact.
+3. **Warranty claims:** the claims do not follow a Poisson distribution (p-value `r format(p_value_adjusted, digits = 3)`). The variance is about `r round(variance_to_mean, 1)` times the mean, so the claims vary more than a Poisson model allows.
+4. **Hatchbacks:** we have no clear evidence that hatchbacks do better than other cars (p-value `r round(test_p_value, 2)`).
+
+## Limitations
+
+- The data is observational, so we can only talk about links, not causes.
+- We do not know how the market impact score was worked out.
+- Some province and car model groups have very few cars.
+- We do not know how the cars in the data were chosen, so the results may not apply to the whole market.
+
+## Conclusion
+
+Customer satisfaction has a moderate link with market impact. Warranty claims vary more than a Poisson model expects, and we have no clear evidence that hatchbacks do better than other cars. To learn more we would need a better model for the claims and more cars in each province and car model.
+
+# Sources {.unnumbered}
+
+The analysis was done in R [@rcore] and the report was built with Quarto [@quarto]. We used the packages dplyr [@wickham_dplyr], tidyr [@wickham_tidyr], ggplot2 [@wickham2016], skimr [@waring_skimr] and e1071 [@meyer_e1071]. The Poisson distribution is covered in the STAS101 lecture notes [@stas101].
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
